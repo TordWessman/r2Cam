@@ -15,10 +15,15 @@ extension UIImage {
         let width = Int(size.width)
         let height = Int(size.height)
 
+        guard width > 0 && height > 0 else {
+            print("Invalid image dimensions: \(width)x\(height)")
+            return nil
+        }
+
         let attrs = [
             kCVPixelBufferCGImageCompatibilityKey: kCFBooleanTrue as Any,
             kCVPixelBufferCGBitmapContextCompatibilityKey: kCFBooleanTrue as Any,
-            kCVPixelBufferIOSurfacePropertiesKey: CFDictionaryCreate(nil, nil, nil, 0, nil, nil) as Any
+            kCVPixelBufferIOSurfacePropertiesKey: [:] as Any
         ] as CFDictionary
 
         let status = CVPixelBufferCreate(kCFAllocatorDefault, width, height, kCVPixelFormatType_32ARGB, attrs, &pixelBuffer)
