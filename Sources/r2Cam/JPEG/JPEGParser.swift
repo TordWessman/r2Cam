@@ -10,6 +10,7 @@ import Foundation
 protocol FrameParser {
     func addBuffer(_ rawData: [UInt8]) throws
     func parse() throws -> [UInt8]?
+    func reset()
 }
 
 class JPEGParser: FrameParser {
@@ -25,6 +26,10 @@ class JPEGParser: FrameParser {
 
     init(_ maxBufferSize: Int = 100_000) {
         self.maxBufferSize = maxBufferSize
+    }
+
+    func reset() {
+        buffer.removeAll()
     }
 
     func addBuffer(_ rawData: [UInt8]) throws {

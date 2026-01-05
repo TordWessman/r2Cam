@@ -79,5 +79,5 @@ public extension VideoConnectionDelegate {
 
     func videoConnection(detected mediaSize: CGSize) { }
 
-    func videoConnection(stateChanged state: VideoConnectionState) { }
+    func videoConnection(stateChanged state: VideoConnectionState) { print("Status changed to: \(state)") }
 }

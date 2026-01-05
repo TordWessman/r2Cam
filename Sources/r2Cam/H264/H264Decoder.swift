@@ -13,6 +13,7 @@ import Photos
 protocol H264Decodable {
     func decode(_ nal: [UInt8]) throws
     func process(_ nal: [UInt8]) throws
+    func reset()
     var displayLayer: AVSampleBufferDisplayLayer? { get set }
     var running: Bool { get set }
 }
@@ -52,9 +53,11 @@ class H264Decoder: NSObject, H264Decodable {
         super.init()
     }
 
-    private func reset() {
+    func reset() {
         sps = nil
         pps = nil
+        fullsps = nil
+        fullpps = nil
         formatDescription = nil
     }
 

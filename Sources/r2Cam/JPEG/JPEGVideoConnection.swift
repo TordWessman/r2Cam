@@ -132,6 +132,10 @@ public class JPEGVideoConnection: VideoConnection, NetworkClientDelegate, JPEGDe
         reconnectAttempt += 1
         delegate?.videoConnection(stateChanged: .reconnecting(attempt: reconnectAttempt))
 
+        // Reset parser state for fresh stream
+        parser.reset()
+        displayLayer?.flush()
+
         do {
             try client.start()
             reconnectAttempt = 0

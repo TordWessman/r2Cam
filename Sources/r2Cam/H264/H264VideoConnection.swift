@@ -114,6 +114,11 @@ public class H264VideoConnection: VideoConnection, H264DecoderDelegate, NetworkC
         reconnectAttempt += 1
         delegate?.videoConnection(stateChanged: .reconnecting(attempt: reconnectAttempt))
 
+        // Reset parser and decoder state for fresh stream
+        parser.reset()
+        decoder.reset()
+        displayLayer?.flush()
+
         do {
             parser.running = true
             try client.start()

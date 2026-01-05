@@ -23,6 +23,12 @@ class H264Parser {
         self.decoder = decoder
     }
 
+    func reset() {
+        nal = [UInt8]()
+        numZeros = 0
+        gotHeader = false
+    }
+
     public func parse(buffer: [UInt8]) throws {
 
         let zeroCount = 2
