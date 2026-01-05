@@ -20,6 +20,13 @@ public class JPEGVideoConnection: VideoConnection, NetworkClientDelegate, JPEGDe
     public weak var delegate: VideoConnectionDelegate?
     public weak var displayLayer: AVSampleBufferDisplayLayer?
 
+    // Reconnection properties
+    private let reconnectInterval: TimeInterval = 5.0
+    private let maxReconnectAttempts: Int = 10
+    private var reconnectAttempt: Int = 0
+    private var reconnectTimer: Timer?
+    private var isReconnecting: Bool = false
+
     public enum Error: Swift.Error {
         case displayLayerIDeallocated
     }
@@ -61,16 +68,23 @@ public class JPEGVideoConnection: VideoConnection, NetworkClientDelegate, JPEGDe
 
     public func networkClient(received error: Swift.Error) {
         delegate?.videoConnection(error: error)
+        delegate?.videoConnection(stateChanged: .warning(error))
+        scheduleReconnect()
     }
 
     //MARK: - Public Methods
 
     public func start() throws {
+        reconnectAttempt = 0
+        isReconnecting = false
         try client.start()
+        delegate?.videoConnection(stateChanged: .connected)
     }
 
     public func stop() {
+        cancelReconnect()
         client.stop()
+        delegate?.videoConnection(stateChanged: .disconnected)
     }
 
     //MARK: - Private Methods
@@ -91,5 +105,50 @@ public class JPEGVideoConnection: VideoConnection, NetworkClientDelegate, JPEGDe
             buffer = try self.decoder.decode(frame: frame)
         }
         return buffer
+    }
+
+    //MARK: - Private Reconnection Methods
+
+    private func scheduleReconnect() {
+        guard !isReconnecting else { return }
+
+        if reconnectAttempt >= maxReconnectAttempts {
+            delegate?.videoConnection(stateChanged: .disconnected)
+            return
+        }
+
+        isReconnecting = true
+        client.stop()
+
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            self.reconnectTimer = Timer.scheduledTimer(withTimeInterval: self.reconnectInterval, repeats: false) { [weak self] _ in
+                self?.attemptReconnect()
+            }
+        }
+    }
+
+    private func attemptReconnect() {
+        reconnectAttempt += 1
+        delegate?.videoConnection(stateChanged: .reconnecting(attempt: reconnectAttempt))
+
+        do {
+            try client.start()
+            reconnectAttempt = 0
+            isReconnecting = false
+            delegate?.videoConnection(stateChanged: .connected)
+        } catch {
+            isReconnecting = false
+            delegate?.videoConnection(error: error)
+            delegate?.videoConnection(stateChanged: .warning(error))
+            scheduleReconnect()
+        }
+    }
+
+    private func cancelReconnect() {
+        reconnectTimer?.invalidate()
+        reconnectTimer = nil
+        isReconnecting = false
+        reconnectAttempt = 0
     }
 }

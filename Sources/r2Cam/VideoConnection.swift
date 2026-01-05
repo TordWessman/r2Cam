@@ -9,6 +9,31 @@ import Foundation
 import CoreMedia
 import AVFoundation
 
+/** Connection state for monitoring and recovery. */
+public enum VideoConnectionState: Equatable {
+    /** Successfully connected and streaming. */
+    case connected
+    /** Disconnected after max reconnection attempts or manual stop. */
+    case disconnected
+    /** Attempting to reconnect after a failure. */
+    case reconnecting(attempt: Int)
+    /** A recoverable error occurred; reconnection will be attempted. */
+    case warning(Error)
+
+    public static func == (lhs: VideoConnectionState, rhs: VideoConnectionState) -> Bool {
+        switch (lhs, rhs) {
+        case (.connected, .connected), (.disconnected, .disconnected):
+            return true
+        case (.reconnecting(let a), .reconnecting(let b)):
+            return a == b
+        case (.warning, .warning):
+            return true
+        default:
+            return false
+        }
+    }
+}
+
 /** Object capable of fetching raw image data, create sample buffers and enqueue to an `AVSampleBufferDisplayLayer`. */
 public protocol VideoConnection: AnyObject {
 
@@ -39,6 +64,9 @@ public protocol VideoConnectionDelegate: AnyObject {
 
     /** Optional method. Will be called whenever the media size has been detected. */
     func videoConnection(detected mediaSize: CGSize)
+
+    /** Optional method. Will be called whenever the connection state changes (connected, warning, reconnecting, disconnected). */
+    func videoConnection(stateChanged state: VideoConnectionState)
 }
 
 public extension VideoConnectionDelegate {
@@ -50,4 +78,6 @@ public extension VideoConnectionDelegate {
     func videoConnection(received sampleBuffer: CMSampleBuffer) { }
 
     func videoConnection(detected mediaSize: CGSize) { }
+
+    func videoConnection(stateChanged state: VideoConnectionState) { }
 }

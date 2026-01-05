@@ -17,6 +17,13 @@ public class H264VideoConnection: VideoConnection, H264DecoderDelegate, NetworkC
 
     private(set) public var mediaSize: CGSize?
 
+    // Reconnection properties
+    private let reconnectInterval: TimeInterval = 5.0
+    private let maxReconnectAttempts: Int = 10
+    private var reconnectAttempt: Int = 0
+    private var reconnectTimer: Timer?
+    private var isReconnecting: Bool = false
+
     public weak var delegate: VideoConnectionDelegate?
     public weak var displayLayer: AVSampleBufferDisplayLayer? {
         didSet {
@@ -61,17 +68,70 @@ public class H264VideoConnection: VideoConnection, H264DecoderDelegate, NetworkC
 
     public func networkClient(received error: Error) {
         delegate?.videoConnection(error: error)
+        delegate?.videoConnection(stateChanged: .warning(error))
+        scheduleReconnect()
     }
 
     //MARK: - Public Methods
 
     public func start() throws {
         parser.running = true
+        reconnectAttempt = 0
+        isReconnecting = false
         try client.start()
+        delegate?.videoConnection(stateChanged: .connected)
     }
 
     public func stop() {
+        cancelReconnect()
         parser.running = false
         client.stop()
+        delegate?.videoConnection(stateChanged: .disconnected)
+    }
+
+    //MARK: - Private Reconnection Methods
+
+    private func scheduleReconnect() {
+        guard !isReconnecting else { return }
+
+        if reconnectAttempt >= maxReconnectAttempts {
+            delegate?.videoConnection(stateChanged: .disconnected)
+            return
+        }
+
+        isReconnecting = true
+        client.stop()
+
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            self.reconnectTimer = Timer.scheduledTimer(withTimeInterval: self.reconnectInterval, repeats: false) { [weak self] _ in
+                self?.attemptReconnect()
+            }
+        }
+    }
+
+    private func attemptReconnect() {
+        reconnectAttempt += 1
+        delegate?.videoConnection(stateChanged: .reconnecting(attempt: reconnectAttempt))
+
+        do {
+            parser.running = true
+            try client.start()
+            reconnectAttempt = 0
+            isReconnecting = false
+            delegate?.videoConnection(stateChanged: .connected)
+        } catch {
+            isReconnecting = false
+            delegate?.videoConnection(error: error)
+            delegate?.videoConnection(stateChanged: .warning(error))
+            scheduleReconnect()
+        }
+    }
+
+    private func cancelReconnect() {
+        reconnectTimer?.invalidate()
+        reconnectTimer = nil
+        isReconnecting = false
+        reconnectAttempt = 0
     }
 }
