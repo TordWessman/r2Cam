@@ -1,0 +1,10 @@
+# camserver configuration (restart with: sudo systemctl restart camserver)
+PORT=4444
+WIDTH=640
+HEIGHT=480
+FPS=15
+BITRATE=1000000
+# 0 or 180
+ROTATION=0
+# Extra arguments passed verbatim to rpicam-vid, e.g. "--hflip --vflip"
+EXTRA_ARGS=

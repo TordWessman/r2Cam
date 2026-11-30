@@ -41,9 +41,18 @@ try? videoConnectionESP.start()
 The framework currently only supports TCP connections.
 
 ### 2.1 Raspberry Pi Camera
-There are plenty of ways how to provide a TCP server endpoint exposing your Raspberry Pi Camera stream, and here's one using (the now obsolete `raspivid`).
+[`server/camserver`](server/camserver) is a tiny C daemon (systemd service) that serves the camera as a raw H.264 stream over TCP. It starts `rpicam-vid` only while clients are connected, supports multiple simultaneous clients, and makes every client start at a keyframe (SPS/PPS/IDR).
 
-`$ raspivid -n -ih -t 0 -rot 0 -w 640 -h 480 -fps 15 -b 1000000 -o - | nc -lkv4 4444`
+```
+$ scp -r server/camserver pi@<pi>:~/
+$ ssh pi@<pi> 'cd ~/camserver && make && sudo make install && sudo systemctl enable --now camserver'
+```
+
+Settings (port, resolution, fps, bitrate, rotation, extra `rpicam-vid` args) live in `/etc/default/camserver`; apply changes with `sudo systemctl restart camserver`. Logs: `journalctl -u camserver`.
+
+Quick alternative without the daemon (single client, no supervision):
+
+`$ while true; do rpicam-vid -n --inline -t 0 --width 640 --height 480 --framerate 15 -b 1000000 -o - | nc -lv4 4444; done`
 
 ### 2.2 ESP32-CAM (or similar)
 To stream video over TCP from your ESP device, the `esp_camera.h` library, and a `WiFiClient` from the `WiFi.h` library can be used. A tested example can be found here: [Arduino / ESP32-CAM TCP Server](https://github.com/TordWessman/ESP32-CAM-TCP-server).

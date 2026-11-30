@@ -1,0 +1,19 @@
+[Unit]
+Description=camserver - on-demand H.264 TCP camera stream
+After=network.target
+
+[Service]
+Type=simple
+EnvironmentFile=-/etc/default/camserver
+ExecStart=/usr/local/bin/camserver -p ${PORT} -w ${WIDTH} -h ${HEIGHT} -f ${FPS} -b ${BITRATE} -r ${ROTATION} -x "${EXTRA_ARGS}"
+User=pi
+Group=video
+Restart=always
+RestartSec=2
+Nice=-5
+NoNewPrivileges=yes
+ProtectSystem=full
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target
