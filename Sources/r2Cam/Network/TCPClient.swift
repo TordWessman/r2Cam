@@ -77,6 +77,12 @@ class TCPClient: NetworkClient {
         connection = nil
     }
 
+    deinit {
+        // NWConnection keeps itself alive after start(); without this, a released
+        // client leaves the socket open but unread, stalling the sender.
+        connection?.cancel()
+    }
+
     func send(_ data: Data) async throws {
         return try await withCheckedThrowingContinuation { [weak self] continuation in
             guard let self else { return }

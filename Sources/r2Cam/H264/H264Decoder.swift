@@ -116,17 +116,14 @@ class H264Decoder: NSObject, H264Decodable {
             fullpps = nal
         }
 
-        if fullsps != nil && fullpps != nil {
+        if let newSps = fullsps, let newPps = fullpps {
             reset()
-            sps = Array(fullsps![4...])
-            pps = Array(fullpps![4...])
+            sps = Array(newSps[4...])
+            pps = Array(newPps[4...])
 
             try detectFormatDescription()
             sps = nil
             pps = nil
-
-            fullsps = nil
-            fullpps = nil
         }
 
         if  formatDescription != nil
