@@ -27,18 +27,24 @@ public class JPEGVideoConnection: VideoConnection, NetworkClientDelegate, JPEGDe
     private var reconnectTimer: Timer?
     private var isReconnecting: Bool = false
 
+    private let stallMonitor: StallMonitor
+    private let stallDetection: StallDetectionConfiguration
+
     public enum Error: Swift.Error {
         case displayLayerIDeallocated
     }
 
-    public init(client: NetworkClient) {
+    public init(client: NetworkClient, stallDetection: StallDetectionConfiguration = .default) {
         self.client = client
+        self.stallDetection = stallDetection
+        self.stallMonitor = StallMonitor(configuration: stallDetection)
         self.parser = JPEGParser()
         let decoder = JPEGDecoder()
         self.decoder = decoder
         self.client.delegate = self
         decoder.delegate = self
         self.operationQueue.maxConcurrentOperationCount = 1
+        configureStallMonitor()
     }
 
     //MARK: - JPEGDecoderDelegate
@@ -51,6 +57,7 @@ public class JPEGVideoConnection: VideoConnection, NetworkClientDelegate, JPEGDe
     //MARK: - NetworkClientDelegate
 
     public func networkClient(received data: [UInt8]) {
+        stallMonitor.markBytesReceived()
         operationQueue.addOperation { [weak self] in
             guard let self else { return }
             do {
@@ -78,10 +85,12 @@ public class JPEGVideoConnection: VideoConnection, NetworkClientDelegate, JPEGDe
         reconnectAttempt = 0
         isReconnecting = false
         try client.start()
+        stallMonitor.start()
         delegate?.videoConnection(stateChanged: .connected)
     }
 
     public func stop() {
+        stallMonitor.stop()
         cancelReconnect()
         client.stop()
         delegate?.videoConnection(stateChanged: .disconnected)
@@ -90,6 +99,7 @@ public class JPEGVideoConnection: VideoConnection, NetworkClientDelegate, JPEGDe
     //MARK: - Private Methods
 
     private func equeueFrame(sampleBuffer: CMSampleBuffer) throws {
+        stallMonitor.markFrameEmitted()
         if let displayLayer, displayLayer.isReadyForMoreMediaData {
             displayLayer.enqueue(sampleBuffer)
             displayLayer.setNeedsDisplay()
@@ -107,12 +117,28 @@ public class JPEGVideoConnection: VideoConnection, NetworkClientDelegate, JPEGDe
         return buffer
     }
 
+    //MARK: - Private Stall Detection
+
+    private func configureStallMonitor() {
+        stallMonitor.onStateChanged = { [weak self] state in
+            self?.delegate?.videoConnection(stallStateChanged: state)
+        }
+        stallMonitor.onNoDataTimeout = { [weak self] in
+            guard let self else { return }
+            let error = VideoConnectionError.noDataReceived(timeout: self.stallDetection.reconnectTimeout ?? 0)
+            self.delegate?.videoConnection(error: error)
+            self.delegate?.videoConnection(stateChanged: .warning(error))
+            self.scheduleReconnect()
+        }
+    }
+
     //MARK: - Private Reconnection Methods
 
     private func scheduleReconnect() {
         guard !isReconnecting else { return }
 
         if reconnectAttempt >= maxReconnectAttempts {
+            stallMonitor.stop()
             delegate?.videoConnection(stateChanged: .disconnected)
             return
         }
@@ -135,6 +161,7 @@ public class JPEGVideoConnection: VideoConnection, NetworkClientDelegate, JPEGDe
         // Reset parser state for fresh stream
         parser.reset()
         displayLayer?.flush()
+        stallMonitor.reset()
 
         do {
             try client.start()

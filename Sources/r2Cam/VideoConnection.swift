@@ -34,6 +34,56 @@ public enum VideoConnectionState: Equatable {
     }
 }
 
+/** Why playback is stalled. */
+public enum StallReason: Equatable {
+    /** No bytes are arriving from the network. */
+    case network
+    /** Bytes are arriving, but no frames are being produced (e.g. waiting for parameter sets or a keyframe). */
+    case decoding
+}
+
+/** Playback continuity state, as observed by the stall watchdog. */
+public enum StallState: Equatable {
+    /** Frames are arriving in time. */
+    case playing
+    /** No frame has been produced within the expected interval. */
+    case stalled(StallReason)
+}
+
+/** Errors reported by `VideoConnection` implementations. */
+public enum VideoConnectionError: Error {
+    /** No data has been received for `timeout` seconds; a reconnect will be attempted. */
+    case noDataReceived(timeout: TimeInterval)
+}
+
+/** Configuration of the playback stall watchdog. */
+public struct StallDetectionConfiguration {
+    /** Set to `false` to disable stall detection entirely. */
+    public var isEnabled: Bool
+    /** Lower bound of the stall threshold, in seconds. */
+    public var minimumStallThreshold: TimeInterval
+    /** The stall threshold is `max(minimumStallThreshold, frameIntervalMultiplier × average frame interval)`. */
+    public var frameIntervalMultiplier: Double
+    /** If no bytes are received for this long, a reconnect is triggered. `nil` disables automatic reconnect on silence. */
+    public var reconnectTimeout: TimeInterval?
+    /** How often the watchdog checks the stream, in seconds. */
+    public var checkInterval: TimeInterval
+
+    public static let `default` = StallDetectionConfiguration()
+
+    public init(isEnabled: Bool = true,
+                minimumStallThreshold: TimeInterval = 0.25,
+                frameIntervalMultiplier: Double = 3.0,
+                reconnectTimeout: TimeInterval? = 10.0,
+                checkInterval: TimeInterval = 0.1) {
+        self.isEnabled = isEnabled
+        self.minimumStallThreshold = minimumStallThreshold
+        self.frameIntervalMultiplier = frameIntervalMultiplier
+        self.reconnectTimeout = reconnectTimeout
+        self.checkInterval = checkInterval
+    }
+}
+
 /** Object capable of fetching raw image data, create sample buffers and enqueue to an `AVSampleBufferDisplayLayer`. */
 public protocol VideoConnection: AnyObject {
 
@@ -67,6 +117,9 @@ public protocol VideoConnectionDelegate: AnyObject {
 
     /** Optional method. Will be called whenever the connection state changes (connected, warning, reconnecting, disconnected). */
     func videoConnection(stateChanged state: VideoConnectionState)
+
+    /** Optional method. Will be called on the main queue whenever playback stalls or resumes. */
+    func videoConnection(stallStateChanged state: StallState)
 }
 
 public extension VideoConnectionDelegate {
@@ -80,4 +133,6 @@ public extension VideoConnectionDelegate {
     func videoConnection(detected mediaSize: CGSize) { }
 
     func videoConnection(stateChanged state: VideoConnectionState) { print("Status changed to: \(state)") }
+
+    func videoConnection(stallStateChanged state: StallState) { }
 }

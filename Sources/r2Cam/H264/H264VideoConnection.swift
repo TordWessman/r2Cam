@@ -24,6 +24,9 @@ public class H264VideoConnection: VideoConnection, H264DecoderDelegate, NetworkC
     private var reconnectTimer: Timer?
     private var isReconnecting: Bool = false
 
+    private let stallMonitor: StallMonitor
+    private let stallDetection: StallDetectionConfiguration
+
     public weak var delegate: VideoConnectionDelegate?
     public weak var displayLayer: AVSampleBufferDisplayLayer? {
         didSet {
@@ -31,19 +34,23 @@ public class H264VideoConnection: VideoConnection, H264DecoderDelegate, NetworkC
         }
     }
 
-    public init(client: NetworkClient) {
+    public init(client: NetworkClient, stallDetection: StallDetectionConfiguration = .default) {
         self.client = client
+        self.stallDetection = stallDetection
+        self.stallMonitor = StallMonitor(configuration: stallDetection)
         let decoder = H264Decoder()
         self.decoder = decoder
         self.parser = H264Parser(decoder: decoder)
         self.operationQueue.maxConcurrentOperationCount = 1
         client.delegate = self
         decoder.delegate = self
+        configureStallMonitor()
     }
 
     //MARK: - H264DecoderDelegate
 
     func h264Decoder(emitted sampleBuffer: CMSampleBuffer) {
+        stallMonitor.markFrameEmitted()
         delegate?.videoConnection(received: sampleBuffer)
     }
 
@@ -55,6 +62,7 @@ public class H264VideoConnection: VideoConnection, H264DecoderDelegate, NetworkC
     //MARK: - NetworkClientDelegate
 
     public func networkClient(received data: [UInt8]) {
+        stallMonitor.markBytesReceived()
         operationQueue.addOperation { [weak self] in
             guard let self else { return }
 
@@ -79,14 +87,31 @@ public class H264VideoConnection: VideoConnection, H264DecoderDelegate, NetworkC
         reconnectAttempt = 0
         isReconnecting = false
         try client.start()
+        stallMonitor.start()
         delegate?.videoConnection(stateChanged: .connected)
     }
 
     public func stop() {
+        stallMonitor.stop()
         cancelReconnect()
         parser.running = false
         client.stop()
         delegate?.videoConnection(stateChanged: .disconnected)
+    }
+
+    //MARK: - Private Stall Detection
+
+    private func configureStallMonitor() {
+        stallMonitor.onStateChanged = { [weak self] state in
+            self?.delegate?.videoConnection(stallStateChanged: state)
+        }
+        stallMonitor.onNoDataTimeout = { [weak self] in
+            guard let self else { return }
+            let error = VideoConnectionError.noDataReceived(timeout: self.stallDetection.reconnectTimeout ?? 0)
+            self.delegate?.videoConnection(error: error)
+            self.delegate?.videoConnection(stateChanged: .warning(error))
+            self.scheduleReconnect()
+        }
     }
 
     //MARK: - Private Reconnection Methods
@@ -95,6 +120,7 @@ public class H264VideoConnection: VideoConnection, H264DecoderDelegate, NetworkC
         guard !isReconnecting else { return }
 
         if reconnectAttempt >= maxReconnectAttempts {
+            stallMonitor.stop()
             delegate?.videoConnection(stateChanged: .disconnected)
             return
         }
@@ -118,6 +144,7 @@ public class H264VideoConnection: VideoConnection, H264DecoderDelegate, NetworkC
         parser.reset()
         decoder.reset()
         displayLayer?.flush()
+        stallMonitor.reset()
 
         do {
             parser.running = true

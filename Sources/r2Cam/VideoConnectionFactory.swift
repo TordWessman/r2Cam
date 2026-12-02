@@ -22,21 +22,21 @@ public class VideoConnectionFactory {
         case udp
     }
 
-    public func create(_ type: StreamType, connectionType: ConnectionType = .tcp) -> VideoConnection {
+    public func create(_ type: StreamType, connectionType: ConnectionType = .tcp, stallDetection: StallDetectionConfiguration = .default) -> VideoConnection {
 
         switch (type, connectionType) {
         case (.jpeg(let host, let port), .tcp):
             let client = TCPClient(host: host, port: port)
-            return JPEGVideoConnection(client: client)
+            return JPEGVideoConnection(client: client, stallDetection: stallDetection)
         case (.jpeg(let host, let port), .udp):
             let client = UDPClient(host: host, port: port)
-            return JPEGVideoConnection(client: client)
+            return JPEGVideoConnection(client: client, stallDetection: stallDetection)
         case (.h264(let host, let port), .tcp):
             let client = TCPClient(host: host, port: port)
-            return H264VideoConnection(client: client)
+            return H264VideoConnection(client: client, stallDetection: stallDetection)
         case (.h264(let host, let port), .udp):
             let client = UDPClient(host: host, port: port)
-            return H264VideoConnection(client: client)
+            return H264VideoConnection(client: client, stallDetection: stallDetection)
         }
     }
 }
