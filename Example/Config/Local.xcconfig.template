@@ -1,0 +1,7 @@
+// Copy this file to Local.xcconfig (git-ignored) and fill in your camera addresses.
+
+R2CAM_ESP32_HOST = 192.168.0.10
+R2CAM_ESP32_PORT = 1234
+
+R2CAM_PI_HOST = 192.168.0.11
+R2CAM_PI_PORT = 4444

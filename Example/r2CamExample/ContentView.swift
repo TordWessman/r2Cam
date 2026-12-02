@@ -10,11 +10,11 @@ import r2Cam
 
 struct ContentView: View {
 
-    // For ESP-32 streaming
-    @ObservedObject var videoViewModelJPEG = VideoViewModel(.jpeg(host: "<ESP32-CAM Address>", port: 1234))
+    // For ESP-32 streaming. Set the address in Config/Local.xcconfig (see StreamConfig).
+    @StateObject var videoViewModelJPEG = VideoViewModel(.jpeg(host: StreamConfig.esp32Host, port: StreamConfig.esp32Port))
 
-    // For Raspberry Pi streaming
-    @ObservedObject var videoViewModelH264 = VideoViewModel(.h264(host: "<Raspberry Pi Address>", port: 4444))
+    // For Raspberry Pi streaming. Set the address in Config/Local.xcconfig (see StreamConfig).
+    @StateObject var videoViewModelH264 = VideoViewModel(.h264(host: StreamConfig.piHost, port: StreamConfig.piPort))
 
     var body: some View {
         VStack {

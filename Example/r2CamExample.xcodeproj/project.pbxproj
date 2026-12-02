@@ -13,7 +13,9 @@
 		7715A0FD2BE42A3100082D1B /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7715A0FC2BE42A3100082D1B /* Preview Assets.xcassets */; };
 		7715A1062BE4C81800082D1B /* VideoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7715A1052BE4C81800082D1B /* VideoViewController.swift */; };
 		7715A1092BE4C91C00082D1B /* r2Cam in Frameworks */ = {isa = PBXBuildFile; productRef = 7715A1082BE4C91C00082D1B /* r2Cam */; };
-		7718CF862BE9851A008D62B4 /* r2Cam in Frameworks */ = {isa = PBXBuildFile; productRef = 7718CF852BE9851A008D62B4 /* r2Cam */; };
+		77A1C0012F00000000000001 /* VideoViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77A1C0022F00000000000001 /* VideoViewModel.swift */; };
+		77A1C0032F00000000000001 /* VideoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77A1C0042F00000000000001 /* VideoView.swift */; };
+		77A1C0052F00000000000001 /* StreamConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77A1C0062F00000000000001 /* StreamConfig.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -25,6 +27,12 @@
 		7715A1052BE4C81800082D1B /* VideoViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoViewController.swift; sourceTree = "<group>"; };
 		7715A10A2BE4CF0800082D1B /* r2CamExample.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = r2CamExample.entitlements; sourceTree = "<group>"; };
 		7718CF832BE983BC008D62B4 /* r2Cam */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = r2Cam; path = ..; sourceTree = "<group>"; };
+		77A1C0022F00000000000001 /* VideoViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoViewModel.swift; sourceTree = "<group>"; };
+		77A1C0042F00000000000001 /* VideoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoView.swift; sourceTree = "<group>"; };
+		77A1C0062F00000000000001 /* StreamConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamConfig.swift; sourceTree = "<group>"; };
+		77A1C0072F00000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		77A1C0082F00000000000001 /* Example.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Example.xcconfig; sourceTree = "<group>"; };
+		77A1C0092F00000000000001 /* Local.xcconfig.template */ = {isa = PBXFileReference; lastKnownFileType = text; path = Local.xcconfig.template; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -32,7 +40,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				7718CF862BE9851A008D62B4 /* r2Cam in Frameworks */,
 				7715A1092BE4C91C00082D1B /* r2Cam in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -45,6 +52,7 @@
 			children = (
 				7718CF822BE983BC008D62B4 /* Packages */,
 				7715A0F42BE42A3000082D1B /* r2CamExample */,
+				77A1C00A2F00000000000001 /* Config */,
 				7715A0F32BE42A3000082D1B /* Products */,
 				7715A1072BE4C91C00082D1B /* Frameworks */,
 			);
@@ -66,7 +74,11 @@
 				7715A0F72BE42A3000082D1B /* ContentView.swift */,
 				7715A0F92BE42A3100082D1B /* Assets.xcassets */,
 				7715A0FB2BE42A3100082D1B /* Preview Content */,
+				77A1C0062F00000000000001 /* StreamConfig.swift */,
+				77A1C0022F00000000000001 /* VideoViewModel.swift */,
+				77A1C0042F00000000000001 /* VideoView.swift */,
 				7715A1052BE4C81800082D1B /* VideoViewController.swift */,
+				77A1C0072F00000000000001 /* Info.plist */,
 			);
 			path = r2CamExample;
 			sourceTree = "<group>";
@@ -94,6 +106,15 @@
 			name = Packages;
 			sourceTree = "<group>";
 		};
+		77A1C00A2F00000000000001 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				77A1C0082F00000000000001 /* Example.xcconfig */,
+				77A1C0092F00000000000001 /* Local.xcconfig.template */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -112,7 +133,6 @@
 			name = r2CamExample;
 			packageProductDependencies = (
 				7715A1082BE4C91C00082D1B /* r2Cam */,
-				7718CF852BE9851A008D62B4 /* r2Cam */,
 			);
 			productName = r2CamExample;
 			productReference = 7715A0F22BE42A3000082D1B /* r2CamExample.app */;
@@ -142,9 +162,6 @@
 				Base,
 			);
 			mainGroup = 7715A0E92BE42A3000082D1B;
-			packageReferences = (
-				7718CF842BE9851A008D62B4 /* XCRemoteSwiftPackageReference "r2Cam" */,
-			);
 			productRefGroup = 7715A0F32BE42A3000082D1B /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -174,6 +191,9 @@
 				7715A0F82BE42A3000082D1B /* ContentView.swift in Sources */,
 				7715A0F62BE42A3000082D1B /* r2CamExampleApp.swift in Sources */,
 				7715A1062BE4C81800082D1B /* VideoViewController.swift in Sources */,
+				77A1C0012F00000000000001 /* VideoViewModel.swift in Sources */,
+				77A1C0032F00000000000001 /* VideoView.swift in Sources */,
+				77A1C0052F00000000000001 /* StreamConfig.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -296,6 +316,7 @@
 		};
 		7715A1012BE42A3100082D1B /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 77A1C0082F00000000000001 /* Example.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -306,6 +327,7 @@
 				DEVELOPMENT_TEAM = 7N29Z8VLQV;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = r2CamExample/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -327,6 +349,7 @@
 		};
 		7715A1022BE42A3100082D1B /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 77A1C0082F00000000000001 /* Example.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -337,6 +360,7 @@
 				DEVELOPMENT_TEAM = 7N29Z8VLQV;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = r2CamExample/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -379,25 +403,9 @@
 		};
 /* End XCConfigurationList section */
 
-/* Begin XCRemoteSwiftPackageReference section */
-		7718CF842BE9851A008D62B4 /* XCRemoteSwiftPackageReference "r2Cam" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/TordWessman/r2Cam.git";
-			requirement = {
-				branch = main;
-				kind = branch;
-			};
-		};
-/* End XCRemoteSwiftPackageReference section */
-
 /* Begin XCSwiftPackageProductDependency section */
 		7715A1082BE4C91C00082D1B /* r2Cam */ = {
 			isa = XCSwiftPackageProductDependency;
-			productName = r2Cam;
-		};
-		7718CF852BE9851A008D62B4 /* r2Cam */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 7718CF842BE9851A008D62B4 /* XCRemoteSwiftPackageReference "r2Cam" */;
 			productName = r2Cam;
 		};
 /* End XCSwiftPackageProductDependency section */

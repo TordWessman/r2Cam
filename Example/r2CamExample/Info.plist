@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>R2CamESP32Host</key>
+	<string>$(R2CAM_ESP32_HOST)</string>
+	<key>R2CamESP32Port</key>
+	<string>$(R2CAM_ESP32_PORT)</string>
+	<key>R2CamPiHost</key>
+	<string>$(R2CAM_PI_HOST)</string>
+	<key>R2CamPiPort</key>
+	<string>$(R2CAM_PI_PORT)</string>
+</dict>
+</plist>

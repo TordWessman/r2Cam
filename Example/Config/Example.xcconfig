@@ -1,0 +1,12 @@
+// Camera addresses used by the example app (exposed via Info.plist, read by StreamConfig.swift).
+//
+// Don't put real addresses here. Copy Local.xcconfig.template to Local.xcconfig
+// (git-ignored) and override the values there.
+
+R2CAM_ESP32_HOST = ESP32-CAM-ADDRESS
+R2CAM_ESP32_PORT = 1234
+
+R2CAM_PI_HOST = RASPBERRY-PI-ADDRESS
+R2CAM_PI_PORT = 4444
+
+#include? "Local.xcconfig"
