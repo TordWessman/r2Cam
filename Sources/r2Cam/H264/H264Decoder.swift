@@ -169,7 +169,7 @@ class H264Decoder: NSObject, H264Decodable {
                         displayLayer.enqueue(buffer)
                         displayLayer.setNeedsDisplay()
                     } else {
-                        print("not ready")
+                        R2CamLogger.shared.log(text: "not ready")
                     }
                 }
 

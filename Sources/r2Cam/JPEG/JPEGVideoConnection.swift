@@ -205,9 +205,9 @@ public class JPEGVideoConnection: VideoConnection, NetworkClientDelegate, JPEGDe
         hasReceivedFirstFrame = true
         if let connectionStartTime {
             let elapsed = Date().timeIntervalSince(connectionStartTime)
-            print("First frame received, video display begins (\(String(format: "%.2f", elapsed))s after connect)")
+            R2CamLogger.shared.log(text: "First frame received, video display begins (\(String(format: "%.2f", elapsed))s after connect)")
         } else {
-            print("First frame received, video display begins")
+            R2CamLogger.shared.log(text: "First frame received, video display begins")
         }
         endBuffering()
     }

@@ -1,14 +1,12 @@
-//
-//  r2CamExampleApp.swift
-//  r2CamExample
-//
-//  Created by Tord Wessman on 2024-05-02.
-//
-
 import SwiftUI
+import r2Cam
 
 @main
 struct r2CamExampleApp: App {
+    init() {
+        R2CamLogger.shared.add(R2DebugLogger())
+    }
+
     var body: some Scene {
         WindowGroup {
             ContentView()

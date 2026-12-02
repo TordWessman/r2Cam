@@ -64,6 +64,15 @@ At the time of writing, the number of configuration options is very limited...
 * `VideoConnection` is the protocol for the video stream router.
 * A `VideoConnectionDelegate` can be assigned to a `VideoConnection`s `delegate` property to receive image buffers and error information.
 
+### 3.2 Logging
+The SDK is silent by default. To see its log output, inject a logger (e.g. at app start):
+
+```swift
+R2CamLogger.shared.add(R2DebugLogger()) // prints SDK log messages to the console
+```
+
+To route logs elsewhere, implement the `R2Logger` protocol (`func log(text: String)`) and add your own logger. `R2CamLogger.shared.removeAll()` removes all injected loggers.
+
 ## 4. Disclaimer
 This project is currently in a POC state, but I dare _everyone_ to try it. Or even better - help me.
 

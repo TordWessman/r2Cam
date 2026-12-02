@@ -136,16 +136,16 @@ public protocol VideoConnectionDelegate: AnyObject {
 public extension VideoConnectionDelegate {
 
     func videoConnection(error: Error) {
-        print("    ** VIDEO CONNECTION ERROR **\n\(error)")
+        R2CamLogger.shared.log(text: "    ** VIDEO CONNECTION ERROR **\n\(error)")
     }
 
     func videoConnection(received sampleBuffer: CMSampleBuffer) { }
 
     func videoConnection(detected mediaSize: CGSize) { }
 
-    func videoConnection(stateChanged state: VideoConnectionState) { print("Status changed to: \(state)") }
+    func videoConnection(stateChanged state: VideoConnectionState) { R2CamLogger.shared.log(text: "Status changed to: \(state)") }
 
     func videoConnection(stallStateChanged state: StallState) { }
 
-    func videoConnection(isBuffering: BufferingState) { print("Buffering state: \(isBuffering)") }
+    func videoConnection(isBuffering: BufferingState) { R2CamLogger.shared.log(text: "Buffering state: \(isBuffering)") }
 }

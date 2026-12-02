@@ -31,14 +31,14 @@ public protocol NetworkClientDelegate: AnyObject {
 
 extension NetworkClientDelegate {
     public func networkClient(received error: Error) {
-        print("     ** NETWORK ERROR **\n\(error)")
+        R2CamLogger.shared.log(text: "     ** NETWORK ERROR **\n\(error)")
     }
 }
 
 /** Not sure why this works, but it should be called as early as possible in an applications life cycle to display the networking dialog. */
 public func triggerNetworkAuthorizationDialog() {
     DispatchQueue.main.async {
-        print("\(ProcessInfo.processInfo.hostName)")
+        R2CamLogger.shared.log(text: "\(ProcessInfo.processInfo.hostName)")
     }
 }
 

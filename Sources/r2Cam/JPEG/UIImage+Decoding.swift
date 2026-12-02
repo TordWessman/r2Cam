@@ -16,7 +16,7 @@ extension UIImage {
         let height = Int(size.height)
 
         guard width > 0 && height > 0 else {
-            print("Invalid image dimensions: \(width)x\(height)")
+            R2CamLogger.shared.log(text: "Invalid image dimensions: \(width)x\(height)")
             return nil
         }
 

@@ -53,7 +53,7 @@ class H264Parser {
                     if gotHeader {
 
                         if !self.running { break }
-                        //print("nal: \(m_nal.count)")
+                        //R2CamLogger.shared.log(text: "nal: \(m_nal.count)")
                         try decoder.process(nal)
                     }
 
