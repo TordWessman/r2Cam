@@ -25,6 +25,9 @@ public class H264VideoConnection: VideoConnection, H264DecoderDelegate, NetworkC
     private var isReconnecting: Bool = false
 
     private let stallMonitor: StallMonitor
+    private var hasReceivedFirstFrame = false
+    private var isBuffering = false
+    private var connectionStartTime: Date?
     private let stallDetection: StallDetectionConfiguration
 
     public weak var delegate: VideoConnectionDelegate?
@@ -51,6 +54,7 @@ public class H264VideoConnection: VideoConnection, H264DecoderDelegate, NetworkC
 
     func h264Decoder(emitted sampleBuffer: CMSampleBuffer) {
         stallMonitor.markFrameEmitted()
+        logFirstFrameIfNeeded()
         delegate?.videoConnection(received: sampleBuffer)
     }
 
@@ -86,9 +90,11 @@ public class H264VideoConnection: VideoConnection, H264DecoderDelegate, NetworkC
         parser.running = true
         reconnectAttempt = 0
         isReconnecting = false
+        resetFirstFrameTracking()
         try client.start()
         stallMonitor.start()
         delegate?.videoConnection(stateChanged: .connected)
+        beginBuffering()
     }
 
     public func stop() {
@@ -96,6 +102,7 @@ public class H264VideoConnection: VideoConnection, H264DecoderDelegate, NetworkC
         cancelReconnect()
         parser.running = false
         client.stop()
+        endBuffering()
         delegate?.videoConnection(stateChanged: .disconnected)
     }
 
@@ -121,6 +128,7 @@ public class H264VideoConnection: VideoConnection, H264DecoderDelegate, NetworkC
 
         if reconnectAttempt >= maxReconnectAttempts {
             stallMonitor.stop()
+            endBuffering()
             delegate?.videoConnection(stateChanged: .disconnected)
             return
         }
@@ -145,6 +153,7 @@ public class H264VideoConnection: VideoConnection, H264DecoderDelegate, NetworkC
         decoder.reset()
         displayLayer?.flush()
         stallMonitor.reset()
+        resetFirstFrameTracking()
 
         do {
             parser.running = true
@@ -152,6 +161,7 @@ public class H264VideoConnection: VideoConnection, H264DecoderDelegate, NetworkC
             reconnectAttempt = 0
             isReconnecting = false
             delegate?.videoConnection(stateChanged: .connected)
+            beginBuffering()
         } catch {
             isReconnecting = false
             delegate?.videoConnection(error: error)
@@ -165,5 +175,38 @@ public class H264VideoConnection: VideoConnection, H264DecoderDelegate, NetworkC
         reconnectTimer = nil
         isReconnecting = false
         reconnectAttempt = 0
+    }
+
+    //MARK: - First Frame Tracking
+
+    private func resetFirstFrameTracking() {
+        hasReceivedFirstFrame = false
+        connectionStartTime = Date()
+    }
+
+    private func logFirstFrameIfNeeded() {
+        guard !hasReceivedFirstFrame else { return }
+        hasReceivedFirstFrame = true
+        if let connectionStartTime {
+            let elapsed = Date().timeIntervalSince(connectionStartTime)
+            print("First frame received, video display begins (\(String(format: "%.2f", elapsed))s after connect)")
+        } else {
+            print("First frame received, video display begins")
+        }
+        endBuffering()
+    }
+
+    //MARK: - Buffering
+
+    private func beginBuffering() {
+        guard !hasReceivedFirstFrame, !isBuffering else { return }
+        isBuffering = true
+        delegate?.videoConnection(isBuffering: .buffering)
+    }
+
+    private func endBuffering() {
+        guard isBuffering else { return }
+        isBuffering = false
+        delegate?.videoConnection(isBuffering: .idle)
     }
 }

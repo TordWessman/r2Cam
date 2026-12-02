@@ -50,6 +50,14 @@ public enum StallState: Equatable {
     case stalled(StallReason)
 }
 
+/** Initial buffering state: whether the connection is waiting for its first frame. */
+public enum BufferingState: Equatable {
+    /** Connected, but no frame has been displayed yet. */
+    case buffering
+    /** Not buffering: the first frame has been received, or the connection was stopped while buffering. */
+    case idle
+}
+
 /** Errors reported by `VideoConnection` implementations. */
 public enum VideoConnectionError: Error {
     /** No data has been received for `timeout` seconds; a reconnect will be attempted. */
@@ -74,7 +82,7 @@ public struct StallDetectionConfiguration {
     public init(isEnabled: Bool = true,
                 minimumStallThreshold: TimeInterval = 0.25,
                 frameIntervalMultiplier: Double = 3.0,
-                reconnectTimeout: TimeInterval? = 10.0,
+                reconnectTimeout: TimeInterval? = 30.0,
                 checkInterval: TimeInterval = 0.1) {
         self.isEnabled = isEnabled
         self.minimumStallThreshold = minimumStallThreshold
@@ -120,6 +128,9 @@ public protocol VideoConnectionDelegate: AnyObject {
 
     /** Optional method. Will be called on the main queue whenever playback stalls or resumes. */
     func videoConnection(stallStateChanged state: StallState)
+
+    /** Optional method. Called with `.buffering` when a connection is (re)established, and with `.idle` once the first frame arrives (or the connection stops before one does). */
+    func videoConnection(isBuffering: BufferingState)
 }
 
 public extension VideoConnectionDelegate {
@@ -135,4 +146,6 @@ public extension VideoConnectionDelegate {
     func videoConnection(stateChanged state: VideoConnectionState) { print("Status changed to: \(state)") }
 
     func videoConnection(stallStateChanged state: StallState) { }
+
+    func videoConnection(isBuffering: BufferingState) { print("Buffering state: \(isBuffering)") }
 }

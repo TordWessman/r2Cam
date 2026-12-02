@@ -28,6 +28,9 @@ public class JPEGVideoConnection: VideoConnection, NetworkClientDelegate, JPEGDe
     private var isReconnecting: Bool = false
 
     private let stallMonitor: StallMonitor
+    private var hasReceivedFirstFrame = false
+    private var isBuffering = false
+    private var connectionStartTime: Date?
     private let stallDetection: StallDetectionConfiguration
 
     public enum Error: Swift.Error {
@@ -84,15 +87,18 @@ public class JPEGVideoConnection: VideoConnection, NetworkClientDelegate, JPEGDe
     public func start() throws {
         reconnectAttempt = 0
         isReconnecting = false
+        resetFirstFrameTracking()
         try client.start()
         stallMonitor.start()
         delegate?.videoConnection(stateChanged: .connected)
+        beginBuffering()
     }
 
     public func stop() {
         stallMonitor.stop()
         cancelReconnect()
         client.stop()
+        endBuffering()
         delegate?.videoConnection(stateChanged: .disconnected)
     }
 
@@ -100,6 +106,7 @@ public class JPEGVideoConnection: VideoConnection, NetworkClientDelegate, JPEGDe
 
     private func equeueFrame(sampleBuffer: CMSampleBuffer) throws {
         stallMonitor.markFrameEmitted()
+        logFirstFrameIfNeeded()
         if let displayLayer, displayLayer.isReadyForMoreMediaData {
             displayLayer.enqueue(sampleBuffer)
             displayLayer.setNeedsDisplay()
@@ -139,6 +146,7 @@ public class JPEGVideoConnection: VideoConnection, NetworkClientDelegate, JPEGDe
 
         if reconnectAttempt >= maxReconnectAttempts {
             stallMonitor.stop()
+            endBuffering()
             delegate?.videoConnection(stateChanged: .disconnected)
             return
         }
@@ -162,12 +170,14 @@ public class JPEGVideoConnection: VideoConnection, NetworkClientDelegate, JPEGDe
         parser.reset()
         displayLayer?.flush()
         stallMonitor.reset()
+        resetFirstFrameTracking()
 
         do {
             try client.start()
             reconnectAttempt = 0
             isReconnecting = false
             delegate?.videoConnection(stateChanged: .connected)
+            beginBuffering()
         } catch {
             isReconnecting = false
             delegate?.videoConnection(error: error)
@@ -181,5 +191,38 @@ public class JPEGVideoConnection: VideoConnection, NetworkClientDelegate, JPEGDe
         reconnectTimer = nil
         isReconnecting = false
         reconnectAttempt = 0
+    }
+
+    //MARK: - First Frame Tracking
+
+    private func resetFirstFrameTracking() {
+        hasReceivedFirstFrame = false
+        connectionStartTime = Date()
+    }
+
+    private func logFirstFrameIfNeeded() {
+        guard !hasReceivedFirstFrame else { return }
+        hasReceivedFirstFrame = true
+        if let connectionStartTime {
+            let elapsed = Date().timeIntervalSince(connectionStartTime)
+            print("First frame received, video display begins (\(String(format: "%.2f", elapsed))s after connect)")
+        } else {
+            print("First frame received, video display begins")
+        }
+        endBuffering()
+    }
+
+    //MARK: - Buffering
+
+    private func beginBuffering() {
+        guard !hasReceivedFirstFrame, !isBuffering else { return }
+        isBuffering = true
+        delegate?.videoConnection(isBuffering: .buffering)
+    }
+
+    private func endBuffering() {
+        guard isBuffering else { return }
+        isBuffering = false
+        delegate?.videoConnection(isBuffering: .idle)
     }
 }

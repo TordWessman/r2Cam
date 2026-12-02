@@ -23,9 +23,6 @@ struct ContentView: View {
             ZStack {
                 VideoView(viewModel: videoViewModelJPEG)
                     .frame(width: 320, height: 240)
-                if videoViewModelJPEG.isLoading {
-                    ProgressView()
-                }
                 Text(videoViewModelJPEG.errorMessage)
             }.padding()
             Button("Start ESP-32 Stream") {
@@ -37,9 +34,6 @@ struct ContentView: View {
             ZStack {
                 VideoView(viewModel: videoViewModelH264)
                     .frame(width: 320, height: 240)
-                if videoViewModelH264.isLoading {
-                    ProgressView()
-                }
                 Text(videoViewModelH264.errorMessage)
             }.padding()
             Button("Start Raspberry Pi Stream") {
